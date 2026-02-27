@@ -37,7 +37,11 @@ from pykob import log
 
 def getArticles(url):
     if url[:7] == 'file://':
-        s = open(os.getcwd() + '/' + url[7:]).read()
+        base_dir = os.path.realpath(os.getcwd())
+        requested_path = os.path.realpath(os.path.join(base_dir, url[7:]))
+        if not requested_path.startswith(base_dir + os.sep) and requested_path != base_dir:
+            raise ValueError('Access denied: path traversal detected')
+        s = open(requested_path).read()
     else:
         retry = True
         while retry:
